@@ -1,0 +1,53 @@
+---
+import Footer from "@components/Footer.astro";
+import Header from "@components/Header.astro";
+import Layout from "@layouts/Layout.astro";
+import Main from "@layouts/Main.astro";
+import { SITE } from "@config";
+import { withBase } from "@utils/withBase";
+import { getEbookChapters } from "@utils/getEbookChapters";
+
+const chapters = (await getEbookChapters()).sort(
+  (a, b) => a.data.order - b.data.order
+);
+---
+
+<Layout title={`Rozdziały e-booka | ${SITE.title}`}>
+  <Header activeNav="ebook" />
+  <Main pageTitle="Rozdziały e-booka" pageDesc="Lista wszystkich rozdziałów.">
+    {
+      chapters.length > 0 ? (
+        <ol class="chapter-list">
+          {chapters.map(({ data, slug }) => (
+            <li>
+              <a href={withBase(`/ebook/${slug}/`)}>
+                <span>Rozdział {data.order}: </span>
+                {data.title}
+              </a>
+              {data.category && <p class="category">{data.category}</p>}
+              {data.summary && <p>{data.summary}</p>}
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <p>Rozdziały dodane w Pages CMS pojawią się tutaj.</p>
+      )
+    }
+  </Main>
+  <Footer />
+</Layout>
+
+<style>
+  .chapter-list {
+    @apply list-decimal space-y-6 pl-6;
+  }
+  .chapter-list a {
+    @apply font-medium underline decoration-dashed underline-offset-4 hover:text-skin-accent;
+  }
+  .chapter-list p {
+    @apply my-1;
+  }
+  .chapter-list .category {
+    @apply text-sm font-medium;
+  }
+</style>

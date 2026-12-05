@@ -1,53 +1,38 @@
 ---
-import { getCollection } from 'astro:content';
+import { type CollectionEntry, getCollection } from "astro:content";
+import Posts from "@layouts/Posts.astro";
+import PostDetails from "@layouts/PostDetails.astro";
+import getSortedPosts from "@utils/getSortedPosts";
+import getPageNumbers from "@utils/getPageNumbers";
+import getPagination from "@utils/getPagination";
 
-export async function getStaticPaths() {
-  const ebookEntries = await getCollection('ebook');
-  return ebookEntries.map(entry => ({
-    params: { slug: entry.slug },
-    props: { entry },
-  }));
+export interface Props {
+  post: CollectionEntry<"blog">;
 }
 
-const { entry } = Astro.props;
-const { Content } = await entry.render();
+export async function getStaticPaths() {
+  const posts = await getCollection("blog", ({ data }) => !data.draft);
 
-// Pobranie wszystkich rozdziałów do nawigacji i posortowanie po numerze kolejności
-const allChapters = (await getCollection('ebook')).sort((a, b) => a.data.order - b.data.order);
-const currentIndex = allChapters.findIndex(ch => ch.slug === entry.slug);
-const prevChapter = allChapters[currentIndex - 1];
-const nextChapter = allChapters[currentIndex + 1];
+  const postResult = posts.map(post => ({
+    params: { slug: post.slug },
+    props: { post },
+  }));
+
+  const pagePaths = getPageNumbers(posts.length).map(pageNum => ({
+    params: { slug: String(pageNum) },
+  }));
+
+  return [...postResult, ...pagePaths];
+}
+
+const { slug } = Astro.params;
+const { post } = Astro.props;
+const posts = await getCollection("blog");
+const sortedPosts = getSortedPosts(posts);
+const pagination = getPagination({
+  posts: sortedPosts,
+  page: slug,
+});
 ---
 
-<article class="ebook-chapter">
-  <header class="chapter-header">
-    <span class="chapter-number">Rozdział {entry.data.order}</span>
-    <h1>{entry.data.title}</h1>
-    {entry.data.summary && <p class="summary-box">{entry.data.summary}</p>}
-  </header>
-
-  <div class="chapter-content">
-    <Content />
-  </div>
-
-  {entry.data.checklist && entry.data.checklist.length > 0 && (
-    <section class="checklist-box">
-      <h2>Lista kontrolna</h2>
-      <ul>
-        {entry.data.checklist.map((item) => (
-          <li>
-            <label>
-              <input type="checkbox" />
-              <span>{item}</span>
-            </label>
-          </li>
-        ))}
-      </ul>
-    </section>
-  )}
-
-  <nav class="chapter-nav">
-    {prevChapter && <a href={`/posts/${prevChapter.slug}`}>← {prevChapter.data.title}</a>}
-    {nextChapter && <a href={`/posts/${nextChapter.slug}`}>{nextChapter.data.title} →</a>}
-  </nav>
-</article>
+{post ? <PostDetails post={post} /> : <Posts {...pagination} />}

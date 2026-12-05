@@ -1,26 +1,22 @@
+import { readFile } from "node:fs/promises";
+import { createRequire } from "node:module";
 import satori, { type SatoriOptions } from "satori";
 import { Resvg } from "@resvg/resvg-js";
 import { type CollectionEntry } from "astro:content";
 import postOgImage from "./og-templates/post";
 import siteOgImage from "./og-templates/site";
 
-const fetchFonts = async () => {
-  // Regular Font
-  const fontFileRegular = await fetch(
-    "https://www.1001fonts.com/download/font/ibm-plex-mono.regular.ttf"
-  );
-  const fontRegular: ArrayBuffer = await fontFileRegular.arrayBuffer();
-
-  // Bold Font
-  const fontFileBold = await fetch(
-    "https://www.1001fonts.com/download/font/ibm-plex-mono.bold.ttf"
-  );
-  const fontBold: ArrayBuffer = await fontFileBold.arrayBuffer();
-
-  return { fontRegular, fontBold };
-};
-
-const { fontRegular, fontBold } = await fetchFonts();
+const require = createRequire(import.meta.url);
+const regularFontFile = await readFile(
+  require.resolve(
+    "@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff"
+  )
+);
+const boldFontFile = await readFile(
+  require.resolve(
+    "@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-600-normal.woff"
+  )
+);
 
 const options: SatoriOptions = {
   width: 1200,
@@ -29,13 +25,19 @@ const options: SatoriOptions = {
   fonts: [
     {
       name: "IBM Plex Mono",
-      data: fontRegular,
+      data: regularFontFile.buffer.slice(
+        regularFontFile.byteOffset,
+        regularFontFile.byteOffset + regularFontFile.byteLength
+      ),
       weight: 400,
       style: "normal",
     },
     {
       name: "IBM Plex Mono",
-      data: fontBold,
+      data: boldFontFile.buffer.slice(
+        boldFontFile.byteOffset,
+        boldFontFile.byteOffset + boldFontFile.byteLength
+      ),
       weight: 600,
       style: "normal",
     },
