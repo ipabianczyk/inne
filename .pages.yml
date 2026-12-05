@@ -8,7 +8,7 @@ content:
     type: collection
     path: src/content/ebook
     filename: "{primary}.md"
-    format: md
+    format: yaml-frontmatter
     fields:
       - name: title
         label: Tytuł rozdziału
@@ -22,13 +22,14 @@ content:
         label: Kategoria / Pomieszczenie
         type: select
         options:
-          - Wejście i przedpokój
-          - Kuchnia
-          - Łazienka i toaleta
-          - Sypialnia
-          - Pokój dzienny
-          - Okna i balkon
-          - Ogólne / Wstęp
+          values:
+            - Wejście i przedpokój
+            - Kuchnia
+            - Łazienka i toaleta
+            - Sypialnia
+            - Pokój dzienny
+            - Okna i balkon
+            - Ogólne / Wstęp
       - name: icon
         label: Ścieżka do ikonki lub ilustracji
         type: image
@@ -37,9 +38,8 @@ content:
         type: text
       - name: checklist
         label: Lista kontrolna (Pytania testowe)
-        type: list
-        field:
-          type: string
+        type: string
+        list: true
       - name: body
         label: Treść rozdziału
         type: rich-text
