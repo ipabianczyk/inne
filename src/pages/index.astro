@@ -9,8 +9,13 @@ import Card from "@components/Card";
 import Socials from "@components/Socials.astro";
 import getSortedPosts from "@utils/getSortedPosts";
 import { SOCIALS } from "@config";
+import { withBase } from "@utils/withBase";
+import { getEbookChapters } from "@utils/getEbookChapters";
 
 const posts = await getCollection("blog");
+const chapters = (await getEbookChapters()).sort(
+  (a, b) => a.data.order - b.data.order
+);
 
 const sortedPosts = getSortedPosts(posts);
 const featuredPosts = sortedPosts.filter(({ data }) => data.featured);
@@ -26,7 +31,7 @@ const socialCount = SOCIALS.filter(social => social.active).length;
       <h1>Mingalaba</h1>
       <a
         target="_blank"
-        href="/rss.xml"
+        href={withBase("/rss.xml")}
         class="rss-link"
         aria-label="rss feed"
         title="RSS Feed"
@@ -69,6 +74,32 @@ const socialCount = SOCIALS.filter(social => social.active).length;
 
     <Hr />
 
+    <section id="ebook-chapters">
+      <h2>Rozdziały e-booka</h2>
+      {
+        chapters.length > 0 ? (
+          <ol>
+            {chapters.map(({ data, slug }) => (
+              <li>
+                <a href={withBase(`/ebook/${slug}/`)}>{data.title}</a>
+                {data.summary && <p>{data.summary}</p>}
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <p>Rozdziały dodane w Pages CMS pojawią się tutaj.</p>
+        )
+      }
+      <LinkButton
+        href={withBase("/ebook/")}
+        className="underline decoration-dashed underline-offset-4 hover:text-skin-accent"
+      >
+        Wszystkie rozdziały
+      </LinkButton>
+    </section>
+
+    <Hr />
+
     {
       featuredPosts.length > 0 && (
         <>
@@ -77,7 +108,7 @@ const socialCount = SOCIALS.filter(social => social.active).length;
             <ul>
               {featuredPosts.map(({ data, slug }) => (
                 <Card
-                  href={`/posts/${slug}/`}
+                  href={withBase(`/posts/${slug}/`)}
                   frontmatter={data}
                   secHeading={false}
                 />
@@ -98,7 +129,7 @@ const socialCount = SOCIALS.filter(social => social.active).length;
               ({ data, slug }, index) =>
                 index < 4 && (
                   <Card
-                    href={`/posts/${slug}/`}
+                    href={withBase(`/posts/${slug}/`)}
                     frontmatter={data}
                     secHeading={false}
                   />
@@ -110,7 +141,7 @@ const socialCount = SOCIALS.filter(social => social.active).length;
     }
 
     <div class="all-posts-btn-wrapper">
-      <LinkButton href="/posts/">
+      <LinkButton href={withBase("/posts/")}>
         All Posts
         <svg xmlns="http://www.w3.org/2000/svg"
           ><path
@@ -150,12 +181,23 @@ const socialCount = SOCIALS.filter(social => social.active).length;
 
   /* ===== Featured & Recent Posts Sections ===== */
   #featured,
-  #recent-posts {
+  #recent-posts,
+  #ebook-chapters {
     @apply pb-6 pt-12;
   }
   #featured h2,
-  #recent-posts h2 {
+  #recent-posts h2,
+  #ebook-chapters h2 {
     @apply text-2xl font-semibold tracking-wide;
+  }
+  #ebook-chapters ol {
+    @apply my-4 list-decimal space-y-3 pl-6;
+  }
+  #ebook-chapters a {
+    @apply font-medium underline decoration-dashed underline-offset-4 hover:text-skin-accent;
+  }
+  #ebook-chapters li p {
+    @apply my-1 text-sm;
   }
   .all-posts-btn-wrapper {
     @apply my-8 text-center;

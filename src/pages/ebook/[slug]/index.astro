@@ -1,0 +1,141 @@
+---
+import Footer from "@components/Footer.astro";
+import Header from "@components/Header.astro";
+import Layout from "@layouts/Layout.astro";
+import { SITE } from "@config";
+import { withBase } from "@utils/withBase";
+import { getEbookChapters, type EbookChapter } from "@utils/getEbookChapters";
+
+export interface Props {
+  entry: EbookChapter;
+}
+
+export async function getStaticPaths() {
+  const chapters = await getEbookChapters();
+  return chapters.map(entry => ({
+    params: { slug: entry.slug },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await entry.render();
+const chapters = (await getEbookChapters()).sort(
+  (a, b) => a.data.order - b.data.order
+);
+const currentIndex = chapters.findIndex(chapter => chapter.slug === entry.slug);
+const previousChapter = chapters[currentIndex - 1];
+const nextChapter = chapters[currentIndex + 1];
+---
+
+<Layout
+  title={`${entry.data.title} | ${SITE.title}`}
+  description={entry.data.summary ?? SITE.desc}
+>
+  <Header activeNav="ebook" />
+  <main id="main-content" class="chapter">
+    <a class="back-link" href={withBase("/ebook/")}>← Wszystkie rozdziały</a>
+    <article>
+      <header>
+        <p class="chapter-number">Rozdział {entry.data.order}</p>
+        <h1>{entry.data.title}</h1>
+        {entry.data.category && <p>{entry.data.category}</p>}
+        {
+          entry.data.icon && (
+            <img src={withBase(entry.data.icon)} alt="" class="chapter-icon" />
+          )
+        }
+        {entry.data.summary && <p class="summary">{entry.data.summary}</p>}
+      </header>
+
+      <div class="chapter-content">
+        <Content />
+      </div>
+
+      {
+        entry.data.checklist && entry.data.checklist.length > 0 && (
+          <section class="checklist">
+            <h2>Lista kontrolna</h2>
+            <ul>
+              {entry.data.checklist.map(item => (
+                <li>
+                  <label>
+                    <input type="checkbox" />
+                    <span>{item}</span>
+                  </label>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )
+      }
+    </article>
+
+    <nav class="chapter-nav" aria-label="Nawigacja rozdziałów">
+      {
+        previousChapter && (
+          <a href={withBase(`/ebook/${previousChapter.slug}/`)}>
+            ← {previousChapter.data.title}
+          </a>
+        )
+      }
+      {
+        nextChapter && (
+          <a href={withBase(`/ebook/${nextChapter.slug}/`)}>
+            {nextChapter.data.title} →
+          </a>
+        )
+      }
+    </nav>
+  </main>
+  <Footer />
+</Layout>
+
+<style>
+  .chapter {
+    @apply mx-auto w-full max-w-3xl px-4 pb-12;
+  }
+  .back-link,
+  .chapter-nav a {
+    @apply underline decoration-dashed underline-offset-4 hover:text-skin-accent;
+  }
+  article {
+    @apply my-8;
+  }
+  article header {
+    @apply mb-8;
+  }
+  h1 {
+    @apply my-3 text-3xl font-semibold text-skin-accent;
+  }
+  .chapter-number {
+    @apply font-medium;
+  }
+  .chapter-icon {
+    @apply my-4 max-h-64 max-w-full object-contain;
+  }
+  .summary {
+    @apply my-4 rounded-lg bg-skin-card p-4;
+  }
+  .chapter-content {
+    @apply prose max-w-none;
+  }
+  .checklist {
+    @apply my-10 rounded-lg bg-skin-card p-5;
+  }
+  .checklist h2 {
+    @apply mb-4 text-xl font-semibold;
+  }
+  .checklist ul {
+    @apply space-y-3;
+  }
+  .checklist label {
+    @apply flex items-start gap-3;
+  }
+  .checklist input {
+    @apply mt-1;
+  }
+  .chapter-nav {
+    @apply flex justify-between gap-6 border-t border-skin-line pt-6;
+  }
+</style>
