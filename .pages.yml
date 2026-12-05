@@ -2,7 +2,7 @@ media:
   input: public/images/ebook
   output: /images/ebook
 
-collections:
+content:
   - name: ebook
     label: Rozdziały E-booka
     type: collection
