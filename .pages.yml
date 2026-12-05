@@ -5,9 +5,9 @@ media:
 collections:
   - name: ebook
     label: Rozdziały E-booka
-    folder: src/content/ebook
-    type: folder
-    path: "{slug}"
+    type: collection
+    path: src/content/ebook
+    filename: "{primary}.md"
     format: md
     fields:
       - name: title
